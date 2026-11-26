@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db.models import Avg, Count
 from django.shortcuts import get_object_or_404
 from rest_framework import status
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -17,8 +18,32 @@ from .serializers import (
 from .services.ia_pipeline import sara_service
 
 
+def _ejecutar_y_persistir(texto, canal):
+    """Ejecuta el pipeline IA, guarda el log en SQLite y sintetiza la voz de respuesta."""
+    resultado = sara_service.procesar_consulta(texto)
+
+    registro = ConsultaLog.objects.create(
+        texto_consulta=texto,
+        canal=canal,
+        intencion_predicha=resultado["intencion"],
+        confianza_intencion=resultado["confianza"],
+        bloqueada_por_seguridad=resultado["bloqueada_por_seguridad"],
+        sin_cobertura=resultado["sin_cobertura"],
+        respuesta_generada=resultado["respuesta"],
+        documentos_fuente=", ".join(resultado["documentos_fuente"]),
+        similitud_maxima=resultado["similitud_maxima"],
+        latencia_segundos=resultado["latencia_segundos"],
+        modelo_version=resultado["modelo_version"],
+        llm_usado=resultado.get("llm_usado", ""),
+    )
+
+    data = ConsultaLogSerializer(registro).data
+    data["audio_base64"] = sara_service.sintetizar_voz_base64(resultado["respuesta"])
+    return data
+
+
 class ConsultarView(APIView):
-    """Ejecuta el pipeline IA de SARA y persiste el resultado anonimizado en SQLite."""
+    """Procesa una consulta en texto y devuelve respuesta escrita y en voz neuronal."""
 
     def post(self, request):
         serializer = ConsultaInputSerializer(data=request.data)
@@ -28,32 +53,59 @@ class ConsultarView(APIView):
         canal = serializer.validated_data["canal"]
 
         try:
-            resultado = sara_service.procesar_consulta(texto)
+            data = _ejecutar_y_persistir(texto, canal)
         except Exception as exc:
             return Response(
                 {"error": f"Error al procesar la consulta: {exc}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        registro = ConsultaLog.objects.create(
-            texto_consulta=texto,
-            canal=canal,
-            intencion_predicha=resultado["intencion"],
-            confianza_intencion=resultado["confianza"],
-            bloqueada_por_seguridad=resultado["bloqueada_por_seguridad"],
-            sin_cobertura=resultado["sin_cobertura"],
-            respuesta_generada=resultado["respuesta"],
-            documentos_fuente=", ".join(resultado["documentos_fuente"]),
-            similitud_maxima=resultado["similitud_maxima"],
-            latencia_segundos=resultado["latencia_segundos"],
-            modelo_version=resultado["modelo_version"],
-            llm_usado=resultado.get("llm_usado", ""),
-        )
+        return Response(data, status=status.HTTP_201_CREATED)
 
-        return Response(
-            ConsultaLogSerializer(registro).data,
-            status=status.HTTP_201_CREATED,
-        )
+
+class ConsultarAudioView(APIView):
+    """Recibe audio efímero en memoria, lo transcribe con Gemini y ejecuta el pipeline SARA."""
+
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        archivo_audio = request.FILES.get("audio")
+        if not archivo_audio:
+            return Response(
+                {"error": "No se recibió ningún archivo de audio."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            # Lee el audio únicamente en memoria; no se almacena en disco por privacidad
+            audio_bytes = archivo_audio.read()
+            texto_transcrito = sara_service.transcribir_audio_gemini(
+                audio_bytes,
+                mime_type=archivo_audio.content_type or "audio/webm",
+            )
+        except Exception as exc:
+            return Response(
+                {"error": f"Error al transcribir el audio: {exc}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        if len(texto_transcrito) < 2:
+            return Response(
+                {
+                    "error": "No se escuchó una consulta clara. Presione el botón, hable cerca del micrófono y vuelva a presionar para enviar."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            data = _ejecutar_y_persistir(texto_transcrito, canal="voz")
+        except Exception as exc:
+            return Response(
+                {"error": f"Error al procesar la consulta: {exc}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 class FeedbackView(APIView):

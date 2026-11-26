@@ -1,7 +1,10 @@
+import asyncio
+import base64
 import json
 import time
 from pathlib import Path
 
+import edge_tts
 import faiss
 import joblib
 import numpy as np
@@ -13,6 +16,7 @@ from sentence_transformers import SentenceTransformer
 CLASE_CLINICA = "consulta_clinica_bloqueada"
 UMBRAL_SEGURIDAD_CLINICA = 0.45
 UMBRAL_SIMILITUD_RAG = 0.30
+VOZ_TTS_SARA = "es-CL-CatalinaNeural"
 
 MENSAJE_BLOQUEO_CLINICO = (
     "Por su seguridad, SARA solo entrega información administrativa del CESFAM "
@@ -209,6 +213,58 @@ class SaraPipelineService:
         )
         return respuesta_respaldo, f"fallback_local ({type(ultimo_error).__name__})"
 
+    def transcribir_audio_gemini(self, audio_bytes, mime_type="audio/webm"):
+        """Transcribe audio efímero en memoria usando Gemini multimodal sin guardar archivos."""
+        self.inicializar()
+        if not self.gemini_client:
+            raise RuntimeError("GEMINI_API_KEY no está configurada en backend/.env")
+
+        mime_limpio = (mime_type or "audio/webm").split(";")[0].strip()
+        candidatos = [settings.GEMINI_MODEL] + [
+            m for m in settings.GEMINI_FALLBACK_MODELS if m != settings.GEMINI_MODEL
+        ]
+
+        ultimo_error = None
+        for nombre_modelo in candidatos:
+            try:
+                respuesta = self.gemini_client.models.generate_content(
+                    model=nombre_modelo,
+                    contents=[
+                        "Transcribe exactamente lo que dice la persona en español de Chile. "
+                        "Devuelve únicamente el texto transcrito, sin comillas ni explicaciones. "
+                        "Si no se escucha voz clara, devuelve vacío.",
+                        types.Part.from_bytes(data=audio_bytes, mime_type=mime_limpio),
+                    ],
+                    config=types.GenerateContentConfig(temperature=0.0),
+                )
+                return (respuesta.text or "").strip()
+            except Exception as exc:
+                ultimo_error = exc
+                continue
+
+        raise RuntimeError(f"No se pudo transcribir el audio: {ultimo_error}")
+
+    def sintetizar_voz_base64(self, texto):
+        """Genera audio MP3 en base64 con voz neuronal femenina chilena (es-CL-CatalinaNeural)."""
+        if not texto:
+            return None
+
+        async def _generar_mp3():
+            communicate = edge_tts.Communicate(texto, VOZ_TTS_SARA, rate="-5%")
+            buffer = bytearray()
+            async for chunk in communicate.stream():
+                if chunk["type"] == "audio":
+                    buffer.extend(chunk["data"])
+            return bytes(buffer)
+
+        try:
+            audio_bytes = asyncio.run(_generar_mp3())
+            if not audio_bytes:
+                return None
+            return base64.b64encode(audio_bytes).decode("utf-8")
+        except Exception:
+            return None
+    
     def procesar_consulta(self, texto):
         """Ejecuta el flujo completo: clasificación, bloqueo clínico, RAG y generación."""
         self.inicializar()
