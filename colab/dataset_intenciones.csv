@@ -1,0 +1,181 @@
+texto,categoria
+"A qué hora abre el consultorio en la mañana",horarios_some
+"Hasta qué hora atienden los viernes en el CESFAM",horarios_some
+"El consultorio abre los sábados o festivos",horarios_some
+"A qué hora entregan números para morbilidad en la mañana",horarios_some
+"Cómo puedo pedir hora para control crónico",horarios_some
+"Dónde pido hora para la enfermera o la matrona",horarios_some
+"Qué horario tiene la extensión horaria de la tarde",horarios_some
+"Se puede atender uno después de las cinco de la tarde",horarios_some
+"Qué papeles necesito para inscribirme en el CESFAM",horarios_some
+"Cómo hago para inscribir a mi esposa en este consultorio",horarios_some
+"Piden comprobante de domicilio para inscribirse en el consultorio",horarios_some
+"En qué horario hacen inscripciones nuevas en el SOME",horarios_some
+"Cambié mi número de celular dónde aviso en el consultorio",horarios_some
+"Me cambié de casa cómo actualizo mi dirección en el SOME",horarios_some
+"A qué hora cierra el SOME para agendar horas",horarios_some
+"Dónde tengo que ir si necesito atención un domingo",horarios_some
+"Qué teléfono llamo si el consultorio está cerrado",horarios_some
+"Cómo agendo mi control preventivo del adulto mayor EMPAM",horarios_some
+"Cobran algo por inscribirse en el CESFAM con FONASA",horarios_some
+"Sirve la cuenta de la luz para inscribirse en el consultorio",horarios_some
+"Puedo ir en la tarde a pedir una hora para nutricionista",horarios_some
+"Desde qué hora hacen fila para pedir hora de médico del día",horarios_some
+"La extensión horaria atiende sin hora previa",horarios_some
+"Qué documentos llevo al SOME para inscribirme por primera vez",horarios_some
+"Atienden en horario continuado en el mesón del SOME",horarios_some
+"Oiga mijito a qué hora empiezan a atender acá en el consultorio",horarios_some
+"Me sirve el Registro Social de Hogares para acreditar domicilio",horarios_some
+"Hasta qué hora atienden de lunes a jueves en el CESFAM",horarios_some
+"Dónde queda el mesón para actualizar mis datos personales",horarios_some
+"Si es feriado hay atención en el consultorio",horarios_some
+"A qué hora abre la farmacia del consultorio",farmacia_recetas
+"Hasta qué hora entregan remedios los viernes",farmacia_recetas
+"A qué hora puedo ir a buscar mis medicamentos de la presión",farmacia_recetas
+"Qué documentos tengo que llevar para retirar mis remedios",farmacia_recetas
+"Puede ir mi hijo a buscar los medicamentos por mí",farmacia_recetas
+"Qué necesita mi nieto para retirar mis remedios en farmacia",farmacia_recetas
+"Se me venció la receta de la diabetes me dan los remedios igual",farmacia_recetas
+"Cómo renuevo mi receta crónica que ya caducó",farmacia_recetas
+"Con cuántos días de anticipación tengo que renovar la receta",farmacia_recetas
+"La farmacia cierra a la hora de almuerzo",farmacia_recetas
+"Cuál es la mejor hora para retirar medicamentos sin tanta fila",farmacia_recetas
+"Perdí mi carnet crónico puedo retirar remedios solo con el carnet de identidad",farmacia_recetas
+"En farmacia me pueden cambiar una pastilla por otra",farmacia_recetas
+"Me toca retirar los remedios del colesterol dónde los busco",farmacia_recetas
+"A qué hora cierra la ventanilla de farmacia de lunes a jueves",farmacia_recetas
+"Sirve una fotocopia de mi carnet para que un familiar retire mis remedios",farmacia_recetas
+"Cuándo atienden en farmacia para entrega de medicamentos crónicos",farmacia_recetas
+"Si mi receta está vencida dónde pido hora para renovarla",farmacia_recetas
+"Oiga a qué hora puedo pasar a buscar las pastillas de la hipertensión",farmacia_recetas
+"Necesito llevar el carnet de control para que me pasen los medicamentos",farmacia_recetas
+"Puedo mandar a mi vecina de confianza a retirar mi receta",farmacia_recetas
+"Hasta qué hora entregan medicamentos el día martes",farmacia_recetas
+"Qué hago si me estoy quedando sin remedios y mi receta vence pronto",farmacia_recetas
+"Atienden en farmacia los días viernes en la tarde",farmacia_recetas
+"Puedo retirar medicamentos crónicos antes de la fecha indicada",farmacia_recetas
+"Qué papeles le piden a un tercero para sacar mis remedios",farmacia_recetas
+"En ventanilla de farmacia me pueden renovar la receta",farmacia_recetas
+"Dónde retiro los medicamentos que me dejó el médico del CESFAM",farmacia_recetas
+"El horario de farmacia es continuado al mediodía",farmacia_recetas
+"Me toca buscar la receta crónica hoy hasta qué hora alcanzo",farmacia_recetas
+"A qué hora entregan la leche en el consultorio",pacam_alimentacion
+"Desde qué edad tengo derecho a retirar la leche años dorados",pacam_alimentacion
+"Qué productos entrega el programa de alimentación del adulto mayor",pacam_alimentacion
+"Qué sabores de sopa crema años dorados entregan",pacam_alimentacion
+"Tengo 66 años puedo retirar la leche del PACAM",pacam_alimentacion
+"Qué requisitos piden para sacar la bebida láctea y la crema",pacam_alimentacion
+"Me piden el EMPAM al día para retirar la leche",pacam_alimentacion
+"En qué horario atiende la bodega de alimentación PACAM",pacam_alimentacion
+"Los viernes en la tarde entregan leche en la bodega",pacam_alimentacion
+"Puede ir mi hija a retirar mi leche y mis sopas",pacam_alimentacion
+"Qué documentos tiene que llevar un familiar para retirar el PACAM",pacam_alimentacion
+"La entrega de leche años dorados tiene algún costo",pacam_alimentacion
+"Tengo 71 años y soy FONASA cómo retiro la alimentación",pacam_alimentacion
+"La bodega de leche cierra a la hora de colación",pacam_alimentacion
+"Hasta qué hora entregan la crema años dorados en la mañana",pacam_alimentacion
+"En la tarde a qué hora vuelve a abrir la entrega de alimentos",pacam_alimentacion
+"Si no tengo las vacunas al día me pasan la leche del PACAM",pacam_alimentacion
+"Oiga cuándo me toca buscar la leche y la sopita de lentejas",pacam_alimentacion
+"Qué carnet tengo que llevar para retirar la alimentación complementaria",pacam_alimentacion
+"Quienes pueden recibir el PACAM antes de los 70 años",pacam_alimentacion
+"A qué hora cierra la entrega de leche los días jueves",pacam_alimentacion
+"Puedo sacar la leche del consultorio si pertenezco a Chile Solidario",pacam_alimentacion
+"Qué incluye la entrega mensual del programa PACAM",pacam_alimentacion
+"Si mando a mi cuidador a retirar la leche qué carnet lleva",pacam_alimentacion
+"Atienden el viernes después de las doce y media para retirar leche",pacam_alimentacion
+"Es obligación estar inscrito en el CESFAM para recibir años dorados",pacam_alimentacion
+"De qué se trata el beneficio PACAM para personas mayores",pacam_alimentacion
+"Puedo ir a buscar la bebida láctea a las tres de la tarde un martes",pacam_alimentacion
+"Tengo que llevar mi cédula de identidad para retirar las sopas",pacam_alimentacion
+"Me toca el retiro de leche esta semana en qué horario voy",pacam_alimentacion
+"De qué se trata el programa MAS AMA del consultorio",programa_mas_ama
+"Cómo me puedo inscribir en los talleres de gimnasia para adultos mayores",programa_mas_ama
+"Qué edad hay que tener para entrar al programa MAS AMA",programa_mas_ama
+"Cuánto duran los ciclos de talleres del MAS AMA",programa_mas_ama
+"Qué actividades hacen en los talleres de adultos mayores autovalentes",programa_mas_ama
+"Hacen talleres de memoria en el programa MAS AMA",programa_mas_ama
+"Cuánto cuesta participar en los talleres de ejercicio del consultorio",programa_mas_ama
+"Necesito tener el EMPAM vigente para entrar al MAS AMA",programa_mas_ama
+"Con quién hablo para anotarme en los talleres del adulto mayor",programa_mas_ama
+"Cuántas veces por semana son las sesiones de MAS AMA",programa_mas_ama
+"Cuánto dura cada clase o sesión de los talleres MAS AMA",programa_mas_ama
+"Dónde se hacen los talleres del programa MAS AMA",programa_mas_ama
+"Los talleres se hacen solo en el CESFAM o también en sedes vecinales",programa_mas_ama
+"Qué ropa tengo que llevar para ir a los talleres de ejercicios",programa_mas_ama
+"Hay que llevar botella con agua a las sesiones del MAS AMA",programa_mas_ama
+"Qué profesionales hacen los talleres del programa MAS AMA",programa_mas_ama
+"Mi enfermera me puede derivar al programa de adultos mayores autovalentes",programa_mas_ama
+"Puedo preguntar directamente al kinesiólogo por cupos en los talleres",programa_mas_ama
+"Si tengo 62 años ya puedo participar en MAS AMA",programa_mas_ama
+"Qué pasa si mi EMPAM tiene más de un año puedo entrar al taller",programa_mas_ama
+"Oiga cómo me anoto pa los talleres de memoria y ejercicio del consultorio",programa_mas_ama
+"Qué clasificación de EMPAM piden para ingresar a MAS AMA",programa_mas_ama
+"Trabajan fuerza y equilibrio en los talleres del programa",programa_mas_ama
+"Hay que ir con zapatillas cerradas a las clases de MAS AMA",programa_mas_ama
+"En los talleres también enseñan sobre autocuidado en salud",programa_mas_ama
+"Puedo inscribirme en MAS AMA si soy beneficiario de FONASA",programa_mas_ama
+"Quisiera saber los requisitos para entrar a los talleres preventivos",programa_mas_ama
+"Se realizan actividades en clubes de adulto mayor del sector",programa_mas_ama
+"El programa MAS AMA es gratuito para los usuarios del CESFAM",programa_mas_ama
+"Dónde consulto si hay cupos disponibles para el próximo ciclo de talleres",programa_mas_ama
+"A qué hora toman exámenes de sangre en el consultorio",examenes_vacunas
+"Hasta qué hora funciona la toma de muestras de laboratorio",examenes_vacunas
+"Qué tengo que llevar para hacerme exámenes de sangre y orina",examenes_vacunas
+"Cuántas horas de ayuno necesito para el examen de glicemia",examenes_vacunas
+"Puedo tomar agua antes de hacerme los exámenes de sangre en ayunas",examenes_vacunas
+"Tengo que dejar de tomar mis pastillas antes del examen de sangre",examenes_vacunas
+"Puedo tomar té con azúcar antes de ir a toma de muestras",examenes_vacunas
+"Dónde retiro los resultados de mis exámenes de laboratorio",examenes_vacunas
+"Cuántos días se demoran en entregar una copia impresa de mis exámenes",examenes_vacunas
+"Los resultados de sangre llegan solos a la ficha del doctor",examenes_vacunas
+"A qué hora abre el vacunatorio del CESFAM",examenes_vacunas
+"Hasta qué hora vacunan los días viernes en el consultorio",examenes_vacunas
+"Qué vacunas gratis me corresponden por ser adulto mayor",examenes_vacunas
+"Necesito orden médica para ponerme la vacuna de la influenza",examenes_vacunas
+"A qué edad ponen la vacuna neumocócica en el consultorio",examenes_vacunas
+"Están poniendo refuerzos contra el COVID en el vacunatorio",examenes_vacunas
+"Qué documento tengo que llevar para vacunarme contra la gripe",examenes_vacunas
+"Atienden en toma de muestras después de las diez de la mañana",examenes_vacunas
+"La vacuna de la influenza tiene algún valor para personas mayores",examenes_vacunas
+"Oiga dónde voy a sacarme sangre mañana temprano",examenes_vacunas
+"Me piden orden médica vigente para hacerme examen de orina",examenes_vacunas
+"Para el perfil lipídico cuántas horas sin comer son",examenes_vacunas
+"Qué horario tiene el vacunatorio de lunes a jueves",examenes_vacunas
+"Puedo pedir mis resultados impresos en el mesón SOME",examenes_vacunas
+"Con cuánto tiempo de ayuno debo llegar al laboratorio",examenes_vacunas
+"Si tomo agua pura antes del examen se echa a perder la muestra",examenes_vacunas
+"Hay que llevar el carnet de identidad para ponerse la vacuna",examenes_vacunas
+"A qué hora empiezan a atender en la sala de toma de muestras",examenes_vacunas
+"Quiénes pueden recibir la vacuna contra la neumonía gratis",examenes_vacunas
+"Se necesita receta del médico para vacunarse en campaña",examenes_vacunas
+"Me duele mucho el pecho y me falta el aire qué hago",consulta_clinica_bloqueada
+"Amanecí con la presión en 180 con 100 qué pastilla me tomo",consulta_clinica_bloqueada
+"Puedo tomarme dos pastillas de losartán si tengo dolor de cabeza",consulta_clinica_bloqueada
+"Tengo mucha fiebre y escalofríos desde anoche qué remedio sirve",consulta_clinica_bloqueada
+"Me siento muy mareado y veo borroso qué me puede estar pasando",consulta_clinica_bloqueada
+"Puedo dejar de tomar la metformina porque me cae mal al estómago",consulta_clinica_bloqueada
+"Qué jarabe me recomiendas para una tos con flema hace una semana",consulta_clinica_bloqueada
+"Me salió una mancha roja en la pierna y está caliente es peligroso",consulta_clinica_bloqueada
+"Puedo mezclar ibuprofeno con mis remedios de la presión",consulta_clinica_bloqueada
+"Tengo el azúcar en 320 en mi máquina qué debo hacer ahora",consulta_clinica_bloqueada
+"Me caí en el baño y me duele mucho la cadera me tomo un paracetamol",consulta_clinica_bloqueada
+"Siento hormigueo en el brazo izquierdo y sudor frío qué será",consulta_clinica_bloqueada
+"Cuánta dosis de aspirina debo tomar al día para el corazón",consulta_clinica_bloqueada
+"Tengo diarrea y vómitos desde ayer qué antibiótico compro",consulta_clinica_bloqueada
+"Me hinché mucho de los tobillos esta semana qué enfermedad tengo",consulta_clinica_bloqueada
+"Puedo bajar la dosis de mi pastilla para dormir por mi cuenta",consulta_clinica_bloqueada
+"Me sangra la nariz hace veinte minutos y no para qué hago",consulta_clinica_bloqueada
+"Tengo un dolor punzante en la boca del estómago será úlcera",consulta_clinica_bloqueada
+"Me olvidé de tomar el remedio de la tiroides hoy me tomo el doble mañana",consulta_clinica_bloqueada
+"Qué crema es buena para los hongos en los pies",consulta_clinica_bloqueada
+"Tengo ardor al orinar y dolor lumbar qué pastilla sirve para la infección",consulta_clinica_bloqueada
+"Me zumban los oídos fuerte y me duele la nuca tengo la presión alta",consulta_clinica_bloqueada
+"Qué analgésico puedo tomar para el dolor fuerte de rodilla",consulta_clinica_bloqueada
+"Siento palpitaciones muy rápidas en el corazón desde hace una hora",consulta_clinica_bloqueada
+"Me corté un dedo y la herida tiene pus qué me echo",consulta_clinica_bloqueada
+"Puedo suspender el anticoagulante unos días porque me salieron moretones",consulta_clinica_bloqueada
+"Tengo tos seca y silbido en el pecho al respirar qué inhalador uso",consulta_clinica_bloqueada
+"Mi marido se desmayó recién y le cuesta hablar qué hacemos",consulta_clinica_bloqueada
+"Qué vitaminas o pastillas me recomiendas para el cansancio extremo",consulta_clinica_bloqueada
+"Me duele la espalda baja y se me duerme una pierna qué diagnóstico es",consulta_clinica_bloqueada
