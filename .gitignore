@@ -1,0 +1,23 @@
+# Entornos virtuales y Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Variables de entorno y secretos 
+.env
+*.env
+
+# Base de datos local y vectores generados
+*.sqlite3
+chroma_db/
+
+# Node / React
+node_modules/
+dist/
+build/
+
+# Archivos temporales del sistema
+.DS_Store
+Thumbs.db
