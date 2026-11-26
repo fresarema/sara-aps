@@ -1,8 +1,8 @@
 {
   "modelo": "clasificador_sara",
-  "version": "1.0.0",
-  "fecha_entrenamiento": "2026-11-26 17:08:06",
-  "algoritmo": "TfidfVectorizer(1,2) + LogisticRegression(C=3.0)",
+  "version": "1.1.0",
+  "fecha_entrenamiento": "2026-11-26 17:13:39",
+  "algoritmo": "FeatureUnion(word 1-2 + char_wb 3-5) + LogisticRegression(C=5.0)",
   "sklearn_version": "1.6.1",
   "total_datos": 180,
   "datos_entrenamiento": 144,
@@ -16,7 +16,7 @@
     "programa_mas_ama"
   ],
   "metricas": {
-    "accuracy": 0.8333,
-    "f1_macro": 0.8351
+    "accuracy": 0.8611,
+    "f1_macro": 0.8631
   }
 }
