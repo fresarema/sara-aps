@@ -1,7 +1,32 @@
 @import "tailwindcss";
 
+@theme {
+  --color-cesfam-azul: #1d3b91;
+  --color-cesfam-azul-oscuro: #142a6b;
+  --color-cesfam-azul-medio: #1d64c4;
+  --color-cesfam-verde: #4ab81a;
+  --color-cesfam-verde-oscuro: #3b9613;
+  --color-cesfam-celeste: #e8f8ff;
+  --color-cesfam-amarillo: #ffcc15;
+  --color-cesfam-amarillo-oscuro: #e5b300;
+}
+
 body {
-  background-color: #f8fafc;
+  background-color: #f3f9fc;
   color: #0f172a;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@keyframes ondaVoz {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.barra-voz {
+  animation: ondaVoz 0.9s ease-in-out infinite;
+  transform-origin: bottom;
 }

@@ -1,44 +1,58 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
-  FileText,
+  CalendarClock,
   Info,
   Loader2,
+  Lock,
   Mic,
+  PenSquare,
+  Pill,
+  RotateCcw,
   Send,
   Square,
   ThumbsDown,
   ThumbsUp,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import {
   enviarAudioConsulta,
   enviarConsulta,
   enviarFeedback,
 } from "../services/api";
+import TarjetaRespuesta from "./TarjetaRespuesta";
 
-const ETIQUETAS_INTENCION = {
-  horarios_some: "Horarios y SOME",
-  farmacia_recetas: "Farmacia y Recetas",
-  pacam_alimentacion: "Alimentación PACAM",
-  programa_mas_ama: "Programa MAS AMA",
-  examenes_vacunas: "Exámenes y Vacunatorio",
-  consulta_clinica_bloqueada: "Derivación de Seguridad Clínica",
+const NOMBRES_FUENTES = {
+  "01_horarios_some.txt": "Horarios de Atención y SOME",
+  "02_farmacia_recetas.txt": "Farmacia y Retiro de Medicamentos",
+  "03_pacam_alimentacion.txt": "Alimentación del Adulto Mayor (PACAM)",
+  "04_programa_mas_ama.txt": "Programa Más Adultos Mayores Autovalentes",
+  "05_examenes_vacunas.txt": "Toma de Muestras y Vacunatorio",
 };
 
-const EJEMPLOS_RAPIDOS = [
-  "¿Qué necesito para entrar a los talleres del programa MAS AMA?",
-  "¿A qué hora puedo retirar mis remedios en farmacia?",
-  "¿Cuándo entregan la leche Años Dorados del PACAM?",
-  "Me duele mucho el pecho y estoy mareado, ¿qué pastilla tomo?",
+const TEMAS_ADICIONALES = [
+  {
+    etiqueta: "Leche Años Dorados (PACAM)",
+    consulta: "¿Quiénes tienen derecho y en qué horario se retira la leche Años Dorados del PACAM?",
+  },
+  {
+    etiqueta: "Talleres MAS AMA",
+    consulta: "¿Qué requisitos necesito para inscribirme en los talleres del programa MAS AMA?",
+  },
+  {
+    etiqueta: "Exámenes y Vacunas",
+    consulta: "¿En qué horario toman exámenes de sangre y atienden en el vacunatorio?",
+  },
 ];
 
-export default function AsistenteView() {
+export default function AsistenteView({ onIrAdmin }) {
   const [textoInput, setTextoInput] = useState("");
+  const [mostrarTeclado, setMostrarTeclado] = useState(false);
   const [grabando, setGrabando] = useState(false);
   const [cargando, setCargando] = useState(false);
-  const [estadoCarga, setEstadoCarga] = useState("Consultando...");
+  const [estadoCarga, setEstadoCarga] = useState("Buscando respuesta...");
   const [hablando, setHablando] = useState(false);
   const [lecturaAutomatica, setLecturaAutomatica] = useState(true);
   const [resultado, setResultado] = useState(null);
@@ -49,12 +63,25 @@ export default function AsistenteView() {
   const audioChunksRef = useRef([]);
   const audioPlayerRef = useRef(null);
   const lecturaAutoRef = useRef(lecturaAutomatica);
+  const respuestaRef = useRef(null);
+  const inputTextoRef = useRef(null);
 
   useEffect(() => {
     lecturaAutoRef.current = lecturaAutomatica;
   }, [lecturaAutomatica]);
 
-  // Libera micrófono y reproductor al salir de la vista
+  useEffect(() => {
+    if (mostrarTeclado && inputTextoRef.current) {
+      inputTextoRef.current.focus();
+    }
+  }, [mostrarTeclado]);
+
+  useEffect(() => {
+    if (resultado && respuestaRef.current) {
+      respuestaRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [resultado]);
+
   useEffect(() => {
     return () => {
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
@@ -85,7 +112,6 @@ export default function AsistenteView() {
     if (!data) return;
     detenerVoz();
 
-    // Prioriza el audio MP3 neuronal chileno generado por edge-tts en el backend
     if (data.audio_base64) {
       const audio = new Audio(`data:audio/mpeg;base64,${data.audio_base64}`);
       audioPlayerRef.current = audio;
@@ -96,7 +122,6 @@ export default function AsistenteView() {
       return;
     }
 
-    // Respaldo con síntesis del navegador solo si edge-tts no estuvo disponible
     if ("speechSynthesis" in window && data.respuesta_generada) {
       const utterance = new SpeechSynthesisUtterance(data.respuesta_generada);
       utterance.lang = "es-CL";
@@ -119,18 +144,20 @@ export default function AsistenteView() {
 
     detenerVoz();
     setError("");
-    setEstadoCarga("Consultando documentos del CESFAM...");
+    setEstadoCarga("Consultando información del CESFAM Norte...");
     setCargando(true);
     setFeedbackEnviado(null);
 
     try {
       const data = await enviarConsulta(limpio, "texto");
       setResultado(data);
+      setMostrarTeclado(false);
+      setTextoInput("");
       if (lecturaAutoRef.current) {
         reproducirRespuesta(data);
       }
     } catch (err) {
-      setError(err.message || "Error al conectar con el servidor de SARA.");
+      setError(err.message || "No pudimos conectar con el servidor de SARA.");
     } finally {
       setCargando(false);
     }
@@ -139,26 +166,24 @@ export default function AsistenteView() {
   const procesarAudioGrabado = async (audioBlob) => {
     detenerVoz();
     setError("");
-    setEstadoCarga("Transcribiendo voz y consultando...");
+    setEstadoCarga("Escuchando y preparando su respuesta...");
     setCargando(true);
     setFeedbackEnviado(null);
 
     try {
       const data = await enviarAudioConsulta(audioBlob);
-      setTextoInput(data.texto_consulta);
       setResultado(data);
       if (lecturaAutoRef.current) {
         reproducirRespuesta(data);
       }
     } catch (err) {
-      setError(err.message || "No se pudo procesar la consulta de voz.");
+      setError(err.message || "No se pudo procesar su consulta de voz.");
     } finally {
       setCargando(false);
     }
   };
 
   const alternarMicrofono = async () => {
-    // Si ya está grabando, detiene la grabación y envía el audio
     if (grabando && mediaRecorderRef.current) {
       mediaRecorderRef.current.stop();
       setGrabando(false);
@@ -166,7 +191,7 @@ export default function AsistenteView() {
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setError("Su navegador no permite acceso al micrófono. Escriba su consulta abajo.");
+      setError("Este navegador no permite usar el micrófono. Toque el botón verde para escribir su pregunta.");
       return;
     }
 
@@ -194,13 +219,12 @@ export default function AsistenteView() {
       };
 
       recorder.onstop = () => {
-        // Libera el micrófono inmediatamente al terminar de grabar
         stream.getTracks().forEach((track) => track.stop());
         const tipoFinal = recorder.mimeType || "audio/webm";
         const audioBlob = new Blob(audioChunksRef.current, { type: tipoFinal });
 
         if (audioBlob.size < 500) {
-          setError("La grabación fue demasiado corta. Presione HABLAR, diga su pregunta y luego presione ENVIAR.");
+          setError("La grabación fue muy corta. Toque el botón grande, haga su pregunta y vuelva a tocarlo al terminar.");
           return;
         }
         procesarAudioGrabado(audioBlob);
@@ -210,7 +234,7 @@ export default function AsistenteView() {
       recorder.start();
       setGrabando(true);
     } catch {
-      setError("No se pudo acceder al micrófono. Verifique que esté conectado y con permisos activos.");
+      setError("No se pudo activar el micrófono. Revise los permisos en su navegador.");
     }
   };
 
@@ -225,270 +249,265 @@ export default function AsistenteView() {
       await enviarFeedback(resultado.id, util);
       setFeedbackEnviado(util);
     } catch {
-      setError("No se pudo registrar su valoración.");
+      setError("No se pudo guardar su valoración.");
     }
   };
 
-  return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      {/* Encabezado accesible */}
-      <section className="rounded-2xl border border-teal-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-col items-center text-center">
-          <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-            Hola, soy SARA. ¿En qué trámite del CESFAM le puedo ayudar?
-          </h2>
-          <p className="mt-2 max-w-2xl text-lg text-slate-600">
-            Presione el botón para comenzar a hablar y vuelva a presionarlo al terminar su
-            pregunta. Puede consultar horarios, farmacia, leche PACAM, exámenes, vacunas o MAS AMA.
-          </p>
+  const limpiarConsulta = () => {
+    detenerVoz();
+    setResultado(null);
+    setError("");
+    setFeedbackEnviado(null);
+  };
 
-          {/* Botón principal de micrófono */}
+  return (
+    <div className="flex min-h-screen flex-col bg-[#f3f9fc]">
+      {/* Cabecera institucional CESFAM Norte (Estilo Opción C) */}
+      <header className="relative">
+        <div className="h-24 bg-gradient-to-r from-cesfam-azul-oscuro via-cesfam-azul to-cesfam-azul-medio sm:h-28" />
+        <div className="h-3.5 bg-cesfam-verde" />
+
+        {/* Logo circular protagonista */}
+        <div className="mx-auto -mt-20 flex flex-col items-center px-4 sm:-mt-24">
+          <div className="rounded-full bg-white p-2 shadow-lg ring-4 ring-white">
+            <img
+              src="/logo-cesfam-norte.png"
+              alt="Logo Centro de Salud Familiar Norte Los Ángeles"
+              className="h-28 w-28 rounded-full object-contain sm:h-32 sm:w-32"
+            />
+          </div>
+          <p className="mt-3 text-sm font-bold tracking-widest text-cesfam-azul uppercase">
+            Centro de Salud Familiar Norte · Los Ángeles
+          </p>
+          <h1 className="mt-1 text-center text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            ASISTENTE DE VOZ <span className="text-cesfam-azul">SARA</span>
+          </h1>
+        </div>
+      </header>
+
+      {/* Contenido principal */}
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-4 pt-6 pb-10">
+        {/* Botón gigante central con franja corporativa de fondo */}
+        <section className="relative flex w-full flex-col items-center py-4">
+          {/* Franjas decorativas sutiles inspiradas en la Opción C */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 space-y-0"
+          >
+            <div className="h-3 w-full rounded-t-full bg-cesfam-verde/90" />
+            <div className="h-14 w-full bg-cesfam-azul/95" />
+          </div>
+
           <button
             type="button"
             onClick={alternarMicrofono}
             disabled={cargando}
-            aria-label={grabando ? "Detener y enviar consulta" : "Presionar para hablar"}
-            className={`mt-6 flex h-36 w-36 flex-col items-center justify-center rounded-full border-4 text-white shadow-lg transition-all focus:outline-none focus:ring-4 focus:ring-teal-300 disabled:opacity-60 ${
+            aria-label={grabando ? "Detener grabación y enviar" : "Toque aquí para hablar"}
+            className={`relative z-10 flex h-56 w-56 flex-col items-center justify-center rounded-full border-[10px] px-4 text-center shadow-2xl transition-all focus:outline-none focus:ring-8 disabled:opacity-75 sm:h-64 sm:w-64 ${
               grabando
-                ? "animate-pulse border-red-300 bg-red-600 hover:bg-red-700"
-                : "border-teal-300 bg-teal-700 hover:scale-105 hover:bg-teal-800"
+                ? "animate-pulse border-cesfam-amarillo bg-red-600 text-white focus:ring-red-300"
+                : "border-cesfam-verde bg-cesfam-azul text-white hover:scale-[1.03] hover:bg-cesfam-azul-oscuro focus:ring-cesfam-celeste"
             }`}
           >
             {cargando ? (
-              <Loader2 className="h-12 w-12 animate-spin" />
+              <Loader2 className="h-16 w-16 animate-spin text-cesfam-amarillo sm:h-20 sm:w-20" />
             ) : grabando ? (
-              <Square className="h-10 w-10 fill-current" />
+              <Square className="h-14 w-14 fill-current text-white sm:h-16 sm:w-16" />
             ) : (
-              <Mic className="h-12 w-12" />
+              <Mic className="h-16 w-16 text-white sm:h-20 sm:w-20" strokeWidth={2.2} />
             )}
-            <span className="mt-2 text-base font-bold">
-              {cargando ? "ESPERE..." : grabando ? "ENVIAR" : "HABLAR"}
+
+            <span
+              className={`mt-3 text-xl leading-tight font-black tracking-wide sm:text-2xl ${
+                grabando ? "text-white" : "text-cesfam-amarillo"
+              }`}
+            >
+              {cargando
+                ? "ESPERE UN MOMENTO..."
+                : grabando
+                ? "¡TOQUE PARA ENVIAR!"
+                : "¡TOQUE AQUÍ PARA HABLAR!"}
             </span>
           </button>
-
-          {grabando && (
-            <p className="mt-3 rounded-full bg-red-50 px-4 py-1.5 text-sm font-bold text-red-700">
-              Grabando... Hable con calma y presione el botón rojo cuando termine.
-            </p>
-          )}
-
-          {cargando && (
-            <p className="mt-3 text-sm font-semibold text-teal-800">{estadoCarga}</p>
-          )}
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-sm">
-            <label className="flex cursor-pointer items-center gap-2 font-medium text-slate-700">
-              <input
-                type="checkbox"
-                checked={lecturaAutomatica}
-                onChange={(e) => setLecturaAutomatica(e.target.checked)}
-                className="h-5 w-5 rounded accent-teal-700"
-              />
-              Leer respuestas automáticamente en voz alta
-            </label>
-          </div>
-        </div>
-
-        {/* Entrada alternativa por texto */}
-        <form onSubmit={manejarSubmitTexto} className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <input
-            type="text"
-            value={textoInput}
-            onChange={(e) => setTextoInput(e.target.value)}
-            placeholder="O escriba aquí su consulta (ej. ¿A qué hora abre farmacia?)"
-            className="flex-1 rounded-xl border-2 border-slate-300 px-4 py-3.5 text-lg text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={cargando || grabando || textoInput.trim().length < 2}
-            className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-lg font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
-          >
-            {cargando ? (
-              <>
-                <Loader2 className="h-5 w-5 animate-spin" />
-                Consultando...
-              </>
-            ) : (
-              <>
-                <Send className="h-5 w-5" />
-                Preguntar
-              </>
-            )}
-          </button>
-        </form>
-
-        {/* Sugerencias rápidas para demostración */}
-        <div className="mt-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Consultas de ejemplo (clic para probar):
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {EJEMPLOS_RAPIDOS.map((ejemplo) => (
-              <button
-                key={ejemplo}
-                type="button"
-                disabled={cargando || grabando}
-                onClick={() => {
-                  setTextoInput(ejemplo);
-                  procesarPreguntaTexto(ejemplo);
-                }}
-                className="rounded-full border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-left text-sm font-medium text-slate-700 transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-900 disabled:opacity-50"
-              >
-                {ejemplo}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Mensaje de error */}
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-3 rounded-xl border-2 border-red-300 bg-red-50 p-4 text-red-900"
-        >
-          <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
-          <p className="text-base font-medium">{error}</p>
-        </div>
-      )}
-
-      {/* Tarjeta de respuesta */}
-      {resultado && (
-        <section
-          className={`rounded-2xl border-2 p-6 shadow-md ${
-            resultado.bloqueada_por_seguridad
-              ? "border-red-500 bg-red-50"
-              : resultado.sin_cobertura
-              ? "border-amber-400 bg-amber-50"
-              : "border-teal-600 bg-white"
-          }`}
-        >
-          {/* Cabecera del estado */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-            <div className="flex items-center gap-2.5">
-              {resultado.bloqueada_por_seguridad ? (
-                <AlertTriangle className="h-7 w-7 text-red-600" />
-              ) : resultado.sin_cobertura ? (
-                <Info className="h-7 w-7 text-amber-600" />
-              ) : (
-                <Volume2 className="h-7 w-7 text-teal-700" />
-              )}
-              <div>
-                <h3
-                  className={`text-lg font-bold ${
-                    resultado.bloqueada_por_seguridad
-                      ? "text-red-800"
-                      : resultado.sin_cobertura
-                      ? "text-amber-900"
-                      : "text-teal-900"
-                  }`}
-                >
-                  {resultado.bloqueada_por_seguridad
-                    ? "Aviso Importante de Seguridad Clínica"
-                    : resultado.sin_cobertura
-                    ? "Consulta sin cobertura documental"
-                    : "Respuesta de SARA"}
-                </h3>
-                <p className="text-sm text-slate-600">
-                  Su pregunta:{" "}
-                  <span className="font-medium italic">“{resultado.texto_consulta}”</span>
-                </p>
-              </div>
-            </div>
-
-            {/* Controles de audio */}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => reproducirRespuesta(resultado)}
-                className="flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800"
-              >
-                <Volume2 className="h-4 w-4" />
-                Escuchar de nuevo
-              </button>
-              {hablando && (
-                <button
-                  type="button"
-                  onClick={detenerVoz}
-                  className="flex items-center gap-2 rounded-xl bg-slate-700 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
-                >
-                  <VolumeX className="h-4 w-4" />
-                  Detener
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Texto principal en tamaño grande para accesibilidad */}
-          <p className="mt-5 whitespace-pre-line text-xl leading-relaxed font-medium text-slate-900 sm:text-2xl">
-            {resultado.respuesta_generada}
-          </p>
-
-          {/* Trazabilidad técnica */}
-          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 text-xs font-semibold">
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
-              Categoría:{" "}
-              {ETIQUETAS_INTENCION[resultado.intencion_predicha] ||
-                resultado.intencion_predicha}
-            </span>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
-              Confianza ML: {(resultado.confianza_intencion * 100).toFixed(1)}%
-            </span>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
-              Latencia: {resultado.latencia_segundos} s
-            </span>
-            {resultado.documentos_fuente_lista?.map((doc) => (
-              <span
-                key={doc}
-                className="inline-flex items-center gap-1 rounded-full bg-teal-100 px-3 py-1 text-teal-900"
-              >
-                <FileText className="h-3.5 w-3.5" />
-                Fuente: {doc}
-              </span>
-            ))}
-          </div>
-
-          {/* Feedback de utilidad persistido en SQLite */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-100/80 p-4">
-            <span className="text-base font-semibold text-slate-800">
-              ¿Le sirvió esta orientación?
-            </span>
-            {feedbackEnviado === null ? (
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => manejarFeedback(true)}
-                  className="flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-white px-4 py-2 text-base font-bold text-emerald-800 hover:bg-emerald-50"
-                >
-                  <ThumbsUp className="h-5 w-5" />
-                  Sí, me sirvió
-                </button>
-                <button
-                  type="button"
-                  onClick={() => manejarFeedback(false)}
-                  className="flex items-center gap-2 rounded-xl border-2 border-rose-600 bg-white px-4 py-2 text-base font-bold text-rose-800 hover:bg-rose-50"
-                >
-                  <ThumbsDown className="h-5 w-5" />
-                  No me sirvió
-                </button>
-              </div>
-            ) : (
-              <span className="text-base font-bold text-teal-800">
-                {feedbackEnviado
-                  ? "¡Gracias! Guardamos su valoración positiva."
-                  : "Gracias por avisarnos. Revisaremos esta respuesta para mejorar SARA."}
-              </span>
-            )}
-          </div>
         </section>
-      )}
 
-      {/* Aviso de privacidad visible */}
-      <p className="text-center text-xs text-slate-500">
-        SARA es un asistente exclusivamente administrativo y anónimo. No solicita RUT ni
-        ficha clínica y no almacena grabaciones de voz. Ante urgencias médicas llame a{" "}
-        <strong>Salud Responde: 600 360 7777</strong>.
-      </p>
+        {/* Mensajes de estado de grabación o carga */}
+        {grabando && (
+          <p className="mt-2 rounded-2xl border-2 border-red-300 bg-red-50 px-5 py-2.5 text-center text-lg font-bold text-red-800">
+            Le estoy escuchando... Hable con calma y toque el botón rojo al terminar.
+          </p>
+        )}
+
+        {cargando && (
+          <p className="mt-2 text-center text-lg font-bold text-cesfam-azul">
+            {estadoCarga}
+          </p>
+        )}
+
+        {/* Control simple de lectura en voz alta */}
+        <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-xs">
+          <input
+            type="checkbox"
+            checked={lecturaAutomatica}
+            onChange={(e) => setLecturaAutomatica(e.target.checked)}
+            className="h-5 w-5 rounded accent-cesfam-azul"
+          />
+          Leer respuestas en voz alta automáticamente
+        </label>
+
+        {/* Mensaje de error */}
+        {error && (
+          <div
+            role="alert"
+            className="mt-5 flex w-full items-start gap-3 rounded-2xl border-2 border-red-400 bg-red-50 p-4 text-red-900 shadow-sm"
+          >
+            <AlertTriangle className="mt-0.5 h-7 w-7 shrink-0 text-red-600" />
+            <p className="text-lg font-semibold">{error}</p>
+          </div>
+        )}
+
+        {/* Ficha de respuesta institucional */}
+        {resultado && (
+          <div ref={respuestaRef} className="mt-6 w-full">
+            <TarjetaRespuesta
+              resultado={resultado}
+              hablando={hablando}
+              feedbackEnviado={feedbackEnviado}
+              onReproducir={() => reproducirRespuesta(resultado)}
+              onDetenerVoz={detenerVoz}
+              onFeedback={manejarFeedback}
+              onLimpiar={limpiarConsulta}
+            />
+          </div>
+        )}
+
+        {/* Cuadro desplegable para escribir una pregunta (al tocar el bloque verde) */}
+        {mostrarTeclado && (
+          <section className="mt-6 w-full rounded-3xl border-4 border-cesfam-verde bg-white p-5 shadow-lg">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-xl font-extrabold text-slate-900">
+                Escriba su pregunta aquí
+              </h2>
+              <button
+                type="button"
+                onClick={() => setMostrarTeclado(false)}
+                aria-label="Cerrar cuadro de texto"
+                className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
+                <X className="h-6 w-6" />
+              </button>
+            </div>
+
+            <form onSubmit={manejarSubmitTexto} className="flex flex-col gap-3 sm:flex-row">
+              <input
+                ref={inputTextoRef}
+                type="text"
+                value={textoInput}
+                onChange={(e) => setTextoInput(e.target.value)}
+                placeholder="Ej. ¿A qué hora entregan la leche Años Dorados?"
+                className="flex-1 rounded-2xl border-2 border-slate-300 px-4 py-4 text-xl text-slate-900 placeholder:text-slate-400 focus:border-cesfam-azul focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={cargando || grabando || textoInput.trim().length < 2}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-cesfam-azul px-6 py-4 text-xl font-extrabold text-white shadow hover:bg-cesfam-azul-oscuro disabled:opacity-50"
+              >
+                <Send className="h-6 w-6" />
+                Enviar
+              </button>
+            </form>
+
+            {/* Accesos rápidos a los demás programas del CESFAM */}
+            <div className="mt-4">
+              <p className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
+                Otros trámites frecuentes:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {TEMAS_ADICIONALES.map((tema) => (
+                  <button
+                    key={tema.etiqueta}
+                    type="button"
+                    disabled={cargando || grabando}
+                    onClick={() => procesarPreguntaTexto(tema.consulta)}
+                    className="rounded-full border-2 border-cesfam-azul/30 bg-cesfam-celeste px-4 py-2 text-sm font-bold text-cesfam-azul transition hover:bg-cesfam-azul hover:text-white disabled:opacity-50"
+                  >
+                    {tema.etiqueta}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Tres botones gigantes de acceso rápido (Opción C) */}
+        <section className="mt-7 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+          {/* Botón Verde: Escribir */}
+          <button
+            type="button"
+            disabled={cargando || grabando}
+            onClick={() => setMostrarTeclado((prev) => !prev)}
+            className="flex min-h-40 flex-col items-center justify-center rounded-3xl bg-cesfam-verde p-6 text-center text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-cesfam-verde-oscuro focus:outline-none focus:ring-4 focus:ring-cesfam-verde/40 disabled:opacity-60"
+          >
+            <PenSquare className="h-14 w-14" strokeWidth={2.2} />
+            <span className="mt-3 text-xl leading-tight font-extrabold">
+              Escribir una pregunta
+            </span>
+          </button>
+
+          {/* Botón Azul: Horarios */}
+          <button
+            type="button"
+            disabled={cargando || grabando}
+            onClick={() =>
+              procesarPreguntaTexto(
+                "¿Cuáles son los horarios de atención del CESFAM y del mesón SOME?"
+              )
+            }
+            className="flex min-h-40 flex-col items-center justify-center rounded-3xl bg-cesfam-azul-medio p-6 text-center text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-cesfam-azul focus:outline-none focus:ring-4 focus:ring-cesfam-azul/40 disabled:opacity-60"
+          >
+            <CalendarClock className="h-14 w-14" strokeWidth={2.2} />
+            <span className="mt-3 text-xl leading-tight font-extrabold">
+              Horarios de Atención
+            </span>
+          </button>
+
+          {/* Botón Amarillo: Remedios y Recetas */}
+          <button
+            type="button"
+            disabled={cargando || grabando}
+            onClick={() =>
+              procesarPreguntaTexto(
+                "¿En qué horario atiende farmacia y qué documentos necesito para retirar mis medicamentos?"
+              )
+            }
+            className="flex min-h-40 flex-col items-center justify-center rounded-3xl bg-cesfam-amarillo p-6 text-center text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-cesfam-amarillo-oscuro focus:outline-none focus:ring-4 focus:ring-cesfam-amarillo/50 disabled:opacity-60"
+          >
+            <Pill className="h-14 w-14 text-slate-950" strokeWidth={2.2} />
+            <span className="mt-3 text-xl leading-tight font-extrabold">
+              Remedios y Recetas
+            </span>
+          </button>
+        </section>
+      </main>
+
+      {/* Pie de página institucional con acceso discreto a /admin */}
+      <footer className="border-t border-slate-200 bg-white px-4 py-4">
+        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 text-center text-xs text-slate-500 sm:flex-row sm:text-left">
+          <p>
+            SARA entrega orientación administrativa anónima (no solicita RUT ni guarda
+            grabaciones). Ante urgencias llame a{" "}
+            <strong className="text-slate-700">Salud Responde: 600 360 7777</strong>.
+          </p>
+          <button
+            type="button"
+            onClick={onIrAdmin}
+            className="inline-flex shrink-0 items-center gap-1 text-slate-400 transition hover:text-cesfam-azul"
+          >
+            <Lock className="h-3.5 w-3.5" />
+            Gestión interna
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }
